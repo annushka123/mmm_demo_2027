@@ -32,7 +32,6 @@
 						"rect" : [ -1368.0, 207.0, 909.0, 650.0 ],
 						"openinpresentation" : 1,
 						"gridsize" : [ 15.0, 15.0 ],
-						"visible" : 1,
 						"boxes" : [ 							{
 								"box" : 								{
 									"fontface" : 1,
@@ -476,7 +475,7 @@
 							}
 , 							{
 								"box" : 								{
-									"code" : "inlets = 1;\r\noutlets = 2;\r\n\r\n// Voice input gives us an onset time. Wekinator supplies the sound label.\r\nconst confirmMs = 180;\r\nconst gapStepMs = 50;\r\nconst betweenPhrasesMs = 900;\r\nlet threshold = 0.01;\r\nlet rearmMs = 65;\r\nlet selectedKeys = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 60, 61, 62, 63, 64];\r\nlet keyIndex = 0;\r\nlet currentMode = 1;\r\nlet controllerSeen = false;\r\nlet stopped = true;\r\nlet lastPhysicalMode = null;\r\nlet playWindow = false;\r\nlet pauseWindow = false;\r\nlet audioOn = false;\r\nlet gesture = null;\r\nlet quietSince = null;\r\nlet lastClassAt = null;\r\nlet displayedClass = 0;\r\nlet lastMeterAt = null;\r\n\r\n// The current take has absolute timestamps. The models learn relative gaps.\r\nlet captureEnd = null;\r\nlet pendingHits = [];\r\nlet latest = null;\r\nlet latestModel = makeModel();\r\nlet session = makeModel();\r\nlet phraseGaps = null;\r\nlet gapIndex = 0;\r\nlet resting = false;\r\n\r\nconst captureTask = new Task(closeCapture, this);\r\nconst playbackTask = new Task(playbackStep, this);\r\nconst windowTask = new Task(endPlayWindow, this);\r\nconst pauseTask = new Task(endPauseWindow, this);\r\n\r\nfunction ui(name, value) {\r\n    outlet(1, [name, value]);\r\n}\r\n\r\nfunction status(text) {\r\n    ui(\"status\", text);\r\n}\r\n\r\nfunction loadbang() {\r\n    ui(\"mode\", 0);\r\n    ui(\"source\", \"Waiting for controller\");\r\n    ui(\"threshold\", threshold);\r\n    ui(\"rearm\", rearmMs);\r\n    ui(\"class\", 0);\r\n    ui(\"level\", 0);\r\n    ui(\"gap\", 0);\r\n    ui(\"key\", -1);\r\n    updateMemoryDisplay();\r\n    status(\"Waiting for the same controller signal as the melody patch.\");\r\n}\r\n\r\nfunction updateMemoryDisplay() {\r\n    ui(\"hits\", pendingHits.length);\r\n    ui(\"latest\", latest === null ? 0 : latest.length + 1);\r\n    ui(\"phrases\", session.phrases.length);\r\n}\r\n\r\n// Match the melody patch’s two mode sources and its controller kill behavior.\r\nfunction slider(value) {\r\n    const raw = Number(value);\r\n    if (!Number.isFinite(raw) || raw < 0 || raw > 1023) return;\r\n    const next = raw <= 340 ? 3 : (raw <= 682 ? 2 : 1);\r\n    if (next === lastPhysicalMode) return;\r\n    lastPhysicalMode = next;\r\n    chooseMode(next, \"Interface slider\");\r\n}\r\n\r\nfunction processing_mode(value) {\r\n    const next = Number(value);\r\n    if (next !== 1 && next !== 2 && next !== 3) return;\r\n    if (stopped && controllerSeen) {\r\n        // Processing cannot undo a stop from the audience controller.\r\n        currentMode = next;\r\n        ui(\"mode\", next);\r\n        ui(\"source\", \"Processing autonomous slider\");\r\n        return;\r\n    }\r\n    chooseMode(next, \"Processing autonomous slider\");\r\n}\r\n\r\nfunction chooseMode(next, source) {\r\n    const changed = stopped || !controllerSeen || currentMode !== next;\r\n    controllerSeen = true;\r\n    stopped = false;\r\n    currentMode = next;\r\n    ui(\"mode\", next);\r\n    ui(\"source\", source);\r\n    if (!changed) return;\r\n    resetPlaybackClock();\r\n    if (audioOn && captureEnd === null) beginCapture();\r\n    playIfReady();\r\n}\r\n\r\nfunction dsp(value) {\r\n    const next = Number(value) !== 0;\r\n    if (audioOn === next) return;\r\n    audioOn = next;\r\n    if (!audioOn) {\r\n        ui(\"level\", 0);\r\n        stopCapture();\r\n        resetPlaybackClock();\r\n        status(\"Max audio is off. Capture and playback are paused.\");\r\n    } else if (controllerSeen && !stopped) {\r\n        beginCapture();\r\n        playIfReady();\r\n    }\r\n}\r\n\r\nfunction kill() {\r\n    stopped = true;\r\n    resetPlaybackClock();\r\n    stopCapture();\r\n    status(\"Stopped by the controller. Move to another mode to resume.\");\r\n}\r\n\r\nfunction active() {\r\n    return controllerSeen && !stopped && audioOn;\r\n}\r\n\r\nfunction windowLength() {\r\n    return 10000 + Math.floor(Math.random() * 10001);\r\n}\r\n\r\nfunction mic_threshold(value) {\r\n    if (!Number.isFinite(Number(value))) return;\r\n    threshold = Math.min(1, Math.max(0.001, Number(value)));\r\n    ui(\"threshold\", threshold);\r\n}\r\n\r\nfunction rearm(value) {\r\n    if (!Number.isFinite(Number(value))) return;\r\n    rearmMs = Math.min(500, Math.max(20, Math.round(Number(value))));\r\n    ui(\"rearm\", rearmMs);\r\n}\r\n\r\nfunction keys(...values) {\r\n    const text = values.join(\" \").trim().replace(/^\"|\"$/g, \"\").trim();\r\n    const tokens = text ? text.split(/\\s+/) : [];\r\n    if (!tokens.length || tokens.some(token => !/^\\d+$/.test(token) || Number(token) > 127)) {\r\n        status(\"Enter space-separated MIDI keys from 0 to 127, then click Apply keys.\");\r\n        return;\r\n    }\r\n    selectedKeys = [...new Set(tokens.map(Number))];\r\n    keyIndex = 0;\r\n}\r\n\r\n// The mic gate owns gesture boundaries; repeated raw OSC values cannot retrigger.\r\nfunction level(value) {\r\n    const amplitude = Number(value);\r\n    if (!Number.isFinite(amplitude)) return;\r\n    const time = Date.now();\r\n    if (lastMeterAt === null || time - lastMeterAt >= 80) {\r\n        lastMeterAt = time;\r\n        ui(\"level\", amplitude);\r\n        if (displayedClass && time - lastClassAt > 1000) setClassDisplay(0);\r\n    }\r\n    if (!active()) return;\r\n    if (gesture === null) {\r\n        if (amplitude >= threshold) gesture = { onset: time, accepted: false };\r\n        return;\r\n    }\r\n    if (amplitude >= threshold * 0.6) {\r\n        quietSince = null;\r\n    } else if (quietSince === null) {\r\n        quietSince = time;\r\n    } else if (time - quietSince >= rearmMs) {\r\n        gesture = null;\r\n        quietSince = null;\r\n    }\r\n}\r\n\r\nfunction setClassDisplay(label) {\r\n    if (displayedClass === label) return;\r\n    displayedClass = label;\r\n    ui(\"class\", label);\r\n}\r\n\r\nfunction voiceclass(value) {\r\n    const label = Number(value);\r\n    if (!Number.isInteger(label) || label < 1 || label > 3) return;\r\n    const time = Date.now();\r\n    lastClassAt = time;\r\n    setClassDisplay(label);\r\n    if (label !== 2 || !active() || gesture === null || gesture.accepted) return;\r\n    if (time - gesture.onset > confirmMs) return;\r\n    gesture.accepted = true;\r\n    const previous = pendingHits[pendingHits.length - 1];\r\n    if (previous !== undefined) ui(\"gap\", gesture.onset - previous);\r\n    pendingHits.push(gesture.onset);\r\n    ui(\"hits\", pendingHits.length);\r\n}\r\n\r\nfunction beginCapture() {\r\n    captureTask.cancel();\r\n    pendingHits = [];\r\n    gesture = null;\r\n    quietSince = null;\r\n    const length = windowLength();\r\n    captureEnd = Date.now() + length;\r\n    captureTask.schedule(length + confirmMs);\r\n    updateMemoryDisplay();\r\n}\r\n\r\nfunction stopCapture() {\r\n    captureTask.cancel();\r\n    captureEnd = null;\r\n    pendingHits = [];\r\n    gesture = null;\r\n    quietSince = null;\r\n    updateMemoryDisplay();\r\n}\r\n\r\nfunction closeCapture() {\r\n    if (!active() || captureEnd === null) return;\r\n    // Give a hit near the end time to receive its Wekinator label.\r\n    const boundary = captureEnd;\r\n    const hits = pendingHits.filter(time => time < boundary);\r\n    pendingHits = pendingHits.filter(time => time >= boundary);\r\n    captureEnd += windowLength();\r\n    latest = hits.length ? measureGaps(hits) : null;\r\n    latestModel = makeModel();\r\n    if (latest !== null) {\r\n        addToModel(latestModel, latest);\r\n        addToModel(session, latest);\r\n    } else if (currentMode === 2 && playWindow) {\r\n        endPlayWindow();\r\n    }\r\n    captureTask.schedule(Math.max(1, captureEnd + confirmMs - Date.now()));\r\n    updateMemoryDisplay();\r\n    playIfReady();\r\n}\r\n\r\nfunction measureGaps(hits) {\r\n    return hits.slice(1).map((time, index) => {\r\n        const gap = time - hits[index];\r\n        return Math.max(gapStepMs, Math.round(gap / gapStepMs) * gapStepMs);\r\n    });\r\n}\r\n\r\n// An order-1 Markov chain uses the last gap to choose the next. Repeated\r\n// observed transitions are more likely. We never join two captured phrases.\r\nfunction makeModel() {\r\n    return { phrases: [], nextByGap: new Map(), observedGaps: [] };\r\n}\r\n\r\nfunction addToModel(model, gaps) {\r\n    model.phrases.push(gaps);\r\n    gaps.forEach((gap, index) => {\r\n        model.observedGaps.push(gap);\r\n        if (index === gaps.length - 1) return;\r\n        if (!model.nextByGap.has(gap)) model.nextByGap.set(gap, []);\r\n        model.nextByGap.get(gap).push(gaps[index + 1]);\r\n    });\r\n}\r\n\r\nfunction pick(values) {\r\n    return values[Math.floor(Math.random() * values.length)];\r\n}\r\n\r\nfunction generateGaps(model) {\r\n    const seed = pick(model.phrases);\r\n    if (seed.length < 2) return seed.slice();\r\n    const sequence = [seed[0]];\r\n    while (sequence.length < seed.length) {\r\n        const successors = model.nextByGap.get(sequence[sequence.length - 1]);\r\n        sequence.push(pick(successors || model.observedGaps));\r\n    }\r\n    return sequence;\r\n}\r\n\r\n// Mode 2 uses the latest take and alternates playback with quiet windows.\r\n// Its readiness is independent, so a shh-only take can still make music.\r\nfunction playIfReady() {\r\n    if (!controllerSeen) return;\r\n    if (!active()) {\r\n        if (!stopped) status(\"Waiting for Max audio.\");\r\n        return;\r\n    }\r\n    if (currentMode === 1) {\r\n        status(\"Mode 1 is capturing shh rhythms. Playback is muted.\");\r\n        return;\r\n    }\r\n    if (currentMode === 2) {\r\n        if (pauseWindow) {\r\n            status(\"Mode 2 is in its quiet window. Capture continues.\");\r\n            return;\r\n        }\r\n        if (latest === null) {\r\n            status(\"Mode 2 is waiting for a completed take with hits.\");\r\n            return;\r\n        }\r\n        if (!playWindow) {\r\n            playWindow = true;\r\n            windowTask.schedule(windowLength());\r\n        }\r\n        if (phraseGaps === null && !resting) {\r\n            startPhrase(latestModel, \"Mode 2 is playing the latest completed rhythm.\");\r\n        }\r\n    } else if (!session.phrases.length) {\r\n        status(\"Mode 3 is waiting for the first completed take with hits.\");\r\n    } else if (phraseGaps === null && !resting) {\r\n        startPhrase(session, \"Mode 3 is playing from the session's rhythm memory.\");\r\n    }\r\n}\r\n\r\nfunction endPlayWindow() {\r\n    windowTask.cancel();\r\n    playWindow = false;\r\n    stopPlayback();\r\n    if (!active() || currentMode !== 2) return;\r\n    pauseWindow = true;\r\n    pauseTask.schedule(windowLength());\r\n    status(\"Mode 2 is in its quiet window. Capture continues.\");\r\n}\r\n\r\nfunction endPauseWindow() {\r\n    pauseWindow = false;\r\n    playIfReady();\r\n}\r\n\r\nfunction resetPlaybackClock() {\r\n    windowTask.cancel();\r\n    pauseTask.cancel();\r\n    playWindow = false;\r\n    pauseWindow = false;\r\n    stopPlayback();\r\n}\r\n\r\nfunction startPhrase(model, message) {\r\n    phraseGaps = generateGaps(model);\r\n    gapIndex = 0;\r\n    status(message);\r\n    playbackStep();\r\n}\r\n\r\nfunction playbackStep() {\r\n    if (!active() || currentMode === 1 || (currentMode === 2 && !playWindow)) return;\r\n    if (resting) {\r\n        resting = false;\r\n        playIfReady();\r\n        return;\r\n    }\r\n    if (phraseGaps === null) return;\r\n    const key = selectedKeys[keyIndex];\r\n    keyIndex = (keyIndex + 1) % selectedKeys.length;\r\n    outlet(0, key);\r\n    ui(\"key\", key);\r\n    if (gapIndex < phraseGaps.length) {\r\n        playbackTask.schedule(phraseGaps[gapIndex++]);\r\n    } else {\r\n        phraseGaps = null;\r\n        resting = true;\r\n        playbackTask.schedule(betweenPhrasesMs);\r\n    }\r\n}\r\n\r\nfunction stopPlayback() {\r\n    playbackTask.cancel();\r\n    phraseGaps = null;\r\n    resting = false;\r\n    outlet(0, \"stop\"); // Flush held notes through makenote before changing modes.\r\n}\r\n\r\nfunction clear() {\r\n    latest = null;\r\n    latestModel = makeModel();\r\n    session = makeModel();\r\n    keyIndex = 0;\r\n    resetPlaybackClock();\r\n    stopCapture();\r\n    ui(\"gap\", 0);\r\n    ui(\"key\", -1);\r\n    if (active()) {\r\n        beginCapture();\r\n        playIfReady();\r\n    } else {\r\n        status(\"Rhythm memory cleared.\");\r\n    }\r\n}\r\n\r\nfunction notifydeleted() {\r\n    captureTask.cancel();\r\n    playbackTask.cancel();\r\n    windowTask.cancel();\r\n    pauseTask.cancel();\r\n}\r\n",
+									"code" : "inlets = 1;\r\noutlets = 2;\r\n\r\n// Voice input gives us an onset time. Wekinator supplies the sound label.\r\nconst confirmMs = 180;\r\nconst gapStepMs = 50;\r\nconst betweenPhrasesMs = 900;\r\nlet threshold = 0.01;\r\nlet rearmMs = 65;\r\nlet selectedKeys = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 60, 61, 62, 63, 64];\r\nlet keyIndex = 0;\r\nlet currentMode = 1;\r\nlet controllerSeen = false;\r\nlet stopped = true;\r\nlet lastPhysicalMode = null;\r\nlet playWindow = false;\r\nlet pauseWindow = false;\r\nlet audioOn = false;\r\nlet gesture = null;\r\nlet quietSince = null;\r\nlet lastClassAt = null;\r\nlet displayedClass = 0;\r\nlet lastMeterAt = null;\r\n\r\n// The current take has absolute timestamps. The models learn relative gaps.\r\nlet captureEnd = null;\r\nlet pendingHits = [];\r\nlet latest = null;\r\nlet latestModel = makeModel();\r\nlet session = makeModel();\r\nlet phraseGaps = null;\r\nlet gapIndex = 0;\r\nlet resting = false;\r\n\r\nconst captureTask = new Task(closeCapture, this);\r\nconst playbackTask = new Task(playbackStep, this);\r\nconst windowTask = new Task(endPlayWindow, this);\r\nconst pauseTask = new Task(endPauseWindow, this);\r\n\r\nfunction ui(name, value) {\r\n    outlet(1, [name, value]);\r\n}\r\n\r\nfunction status(text) {\r\n    ui(\"status\", text);\r\n}\r\n\r\nfunction loadbang() {\r\n    ui(\"mode\", 0);\r\n    ui(\"source\", \"Waiting for controller\");\r\n    ui(\"threshold\", threshold);\r\n    ui(\"rearm\", rearmMs);\r\n    ui(\"class\", 0);\r\n    ui(\"level\", 0);\r\n    ui(\"gap\", 0);\r\n    ui(\"key\", -1);\r\n    updateMemoryDisplay();\r\n    status(\"Waiting for the same controller signal as the melody patch.\");\r\n}\r\n\r\nfunction updateMemoryDisplay() {\r\n    ui(\"hits\", pendingHits.length);\r\n    ui(\"latest\", latest === null ? 0 : latest.length + 1);\r\n    ui(\"phrases\", session.phrases.length);\r\n}\r\n\r\n// Match the melody patch’s two mode sources and its controller kill behavior.\r\nfunction slider(value) {\r\n    const raw = Number(value);\r\n    if (!Number.isFinite(raw) || raw < 0 || raw > 1023) return;\r\n    const next = raw <= 300 ? 1 : (raw < 700 ? 2 : 3);\r\n    if (next === lastPhysicalMode) return;\r\n    lastPhysicalMode = next;\r\n    chooseMode(next, \"Interface slider\");\r\n}\r\n\r\nfunction processing_mode(value) {\r\n    const next = Number(value);\r\n    if (next !== 1 && next !== 2 && next !== 3) return;\r\n    if (stopped && controllerSeen) {\r\n        // Processing cannot undo a stop from the audience controller.\r\n        currentMode = next;\r\n        ui(\"mode\", next);\r\n        ui(\"source\", \"Processing autonomous slider\");\r\n        return;\r\n    }\r\n    chooseMode(next, \"Processing autonomous slider\");\r\n}\r\n\r\nfunction chooseMode(next, source) {\r\n    const changed = stopped || !controllerSeen || currentMode !== next;\r\n    controllerSeen = true;\r\n    stopped = false;\r\n    currentMode = next;\r\n    ui(\"mode\", next);\r\n    ui(\"source\", source);\r\n    if (!changed) return;\r\n    resetPlaybackClock();\r\n    if (audioOn && captureEnd === null) beginCapture();\r\n    playIfReady();\r\n}\r\n\r\nfunction dsp(value) {\r\n    const next = Number(value) !== 0;\r\n    if (audioOn === next) return;\r\n    audioOn = next;\r\n    if (!audioOn) {\r\n        ui(\"level\", 0);\r\n        stopCapture();\r\n        resetPlaybackClock();\r\n        status(\"Max audio is off. Capture and playback are paused.\");\r\n    } else if (controllerSeen && !stopped) {\r\n        beginCapture();\r\n        playIfReady();\r\n    }\r\n}\r\n\r\nfunction kill() {\r\n    stopped = true;\r\n    resetPlaybackClock();\r\n    stopCapture();\r\n    status(\"Stopped by the controller. Move to another mode to resume.\");\r\n}\r\n\r\nfunction active() {\r\n    return controllerSeen && !stopped && audioOn;\r\n}\r\n\r\nfunction windowLength() {\r\n    return 10000 + Math.floor(Math.random() * 10001);\r\n}\r\n\r\nfunction mic_threshold(value) {\r\n    if (!Number.isFinite(Number(value))) return;\r\n    threshold = Math.min(1, Math.max(0.001, Number(value)));\r\n    ui(\"threshold\", threshold);\r\n}\r\n\r\nfunction rearm(value) {\r\n    if (!Number.isFinite(Number(value))) return;\r\n    rearmMs = Math.min(500, Math.max(20, Math.round(Number(value))));\r\n    ui(\"rearm\", rearmMs);\r\n}\r\n\r\nfunction keys(...values) {\r\n    const text = values.join(\" \").trim().replace(/^\"|\"$/g, \"\").trim();\r\n    const tokens = text ? text.split(/\\s+/) : [];\r\n    if (!tokens.length || tokens.some(token => !/^\\d+$/.test(token) || Number(token) > 127)) {\r\n        status(\"Enter space-separated MIDI keys from 0 to 127, then click Apply keys.\");\r\n        return;\r\n    }\r\n    selectedKeys = [...new Set(tokens.map(Number))];\r\n    keyIndex = 0;\r\n}\r\n\r\n// The mic gate owns gesture boundaries; repeated raw OSC values cannot retrigger.\r\nfunction level(value) {\r\n    const amplitude = Number(value);\r\n    if (!Number.isFinite(amplitude)) return;\r\n    const time = Date.now();\r\n    if (lastMeterAt === null || time - lastMeterAt >= 80) {\r\n        lastMeterAt = time;\r\n        ui(\"level\", amplitude);\r\n        if (displayedClass && time - lastClassAt > 1000) setClassDisplay(0);\r\n    }\r\n    if (!active()) return;\r\n    if (gesture === null) {\r\n        if (amplitude >= threshold) gesture = { onset: time, accepted: false };\r\n        return;\r\n    }\r\n    if (amplitude >= threshold * 0.6) {\r\n        quietSince = null;\r\n    } else if (quietSince === null) {\r\n        quietSince = time;\r\n    } else if (time - quietSince >= rearmMs) {\r\n        gesture = null;\r\n        quietSince = null;\r\n    }\r\n}\r\n\r\nfunction setClassDisplay(label) {\r\n    if (displayedClass === label) return;\r\n    displayedClass = label;\r\n    ui(\"class\", label);\r\n}\r\n\r\nfunction voiceclass(value) {\r\n    const label = Number(value);\r\n    if (!Number.isInteger(label) || label < 1 || label > 3) return;\r\n    const time = Date.now();\r\n    lastClassAt = time;\r\n    setClassDisplay(label);\r\n    if (label !== 2 || !active() || gesture === null || gesture.accepted) return;\r\n    if (time - gesture.onset > confirmMs) return;\r\n    gesture.accepted = true;\r\n    const previous = pendingHits[pendingHits.length - 1];\r\n    if (previous !== undefined) ui(\"gap\", gesture.onset - previous);\r\n    pendingHits.push(gesture.onset);\r\n    ui(\"hits\", pendingHits.length);\r\n}\r\n\r\nfunction beginCapture() {\r\n    captureTask.cancel();\r\n    pendingHits = [];\r\n    gesture = null;\r\n    quietSince = null;\r\n    const length = windowLength();\r\n    captureEnd = Date.now() + length;\r\n    captureTask.schedule(length + confirmMs);\r\n    updateMemoryDisplay();\r\n}\r\n\r\nfunction stopCapture() {\r\n    captureTask.cancel();\r\n    captureEnd = null;\r\n    pendingHits = [];\r\n    gesture = null;\r\n    quietSince = null;\r\n    updateMemoryDisplay();\r\n}\r\n\r\nfunction closeCapture() {\r\n    if (!active() || captureEnd === null) return;\r\n    // Give a hit near the end time to receive its Wekinator label.\r\n    const boundary = captureEnd;\r\n    const hits = pendingHits.filter(time => time < boundary);\r\n    pendingHits = pendingHits.filter(time => time >= boundary);\r\n    captureEnd += windowLength();\r\n    latest = hits.length ? measureGaps(hits) : null;\r\n    latestModel = makeModel();\r\n    if (latest !== null) {\r\n        addToModel(latestModel, latest);\r\n        addToModel(session, latest);\r\n    } else if (currentMode === 2 && playWindow) {\r\n        endPlayWindow();\r\n    }\r\n    captureTask.schedule(Math.max(1, captureEnd + confirmMs - Date.now()));\r\n    updateMemoryDisplay();\r\n    playIfReady();\r\n}\r\n\r\nfunction measureGaps(hits) {\r\n    return hits.slice(1).map((time, index) => {\r\n        const gap = time - hits[index];\r\n        return Math.max(gapStepMs, Math.round(gap / gapStepMs) * gapStepMs);\r\n    });\r\n}\r\n\r\n// An order-1 Markov chain uses the last gap to choose the next. Repeated\r\n// observed transitions are more likely. We never join two captured phrases.\r\nfunction makeModel() {\r\n    return { phrases: [], nextByGap: new Map(), observedGaps: [] };\r\n}\r\n\r\nfunction addToModel(model, gaps) {\r\n    model.phrases.push(gaps);\r\n    gaps.forEach((gap, index) => {\r\n        model.observedGaps.push(gap);\r\n        if (index === gaps.length - 1) return;\r\n        if (!model.nextByGap.has(gap)) model.nextByGap.set(gap, []);\r\n        model.nextByGap.get(gap).push(gaps[index + 1]);\r\n    });\r\n}\r\n\r\nfunction pick(values) {\r\n    return values[Math.floor(Math.random() * values.length)];\r\n}\r\n\r\nfunction generateGaps(model) {\r\n    const seed = pick(model.phrases);\r\n    if (seed.length < 2) return seed.slice();\r\n    const sequence = [seed[0]];\r\n    while (sequence.length < seed.length) {\r\n        const successors = model.nextByGap.get(sequence[sequence.length - 1]);\r\n        sequence.push(pick(successors || model.observedGaps));\r\n    }\r\n    return sequence;\r\n}\r\n\r\n// Mode 2 uses the latest take and alternates playback with quiet windows.\r\n// Its readiness is independent, so a shh-only take can still make music.\r\nfunction playIfReady() {\r\n    if (!controllerSeen) return;\r\n    if (!active()) {\r\n        if (!stopped) status(\"Waiting for Max audio.\");\r\n        return;\r\n    }\r\n    if (currentMode === 1) {\r\n        status(\"Mode 1 is capturing shh rhythms. Playback is muted.\");\r\n        return;\r\n    }\r\n    if (currentMode === 2) {\r\n        if (pauseWindow) {\r\n            status(\"Mode 2 is in its quiet window. Capture continues.\");\r\n            return;\r\n        }\r\n        if (latest === null) {\r\n            status(\"Mode 2 is waiting for a completed take with hits.\");\r\n            return;\r\n        }\r\n        if (!playWindow) {\r\n            playWindow = true;\r\n            windowTask.schedule(windowLength());\r\n        }\r\n        if (phraseGaps === null && !resting) {\r\n            startPhrase(latestModel, \"Mode 2 is playing the latest completed rhythm.\");\r\n        }\r\n    } else if (!session.phrases.length) {\r\n        status(\"Mode 3 is waiting for the first completed take with hits.\");\r\n    } else if (phraseGaps === null && !resting) {\r\n        startPhrase(session, \"Mode 3 is playing from the session's rhythm memory.\");\r\n    }\r\n}\r\n\r\nfunction endPlayWindow() {\r\n    windowTask.cancel();\r\n    playWindow = false;\r\n    stopPlayback();\r\n    if (!active() || currentMode !== 2) return;\r\n    pauseWindow = true;\r\n    pauseTask.schedule(windowLength());\r\n    status(\"Mode 2 is in its quiet window. Capture continues.\");\r\n}\r\n\r\nfunction endPauseWindow() {\r\n    pauseWindow = false;\r\n    playIfReady();\r\n}\r\n\r\nfunction resetPlaybackClock() {\r\n    windowTask.cancel();\r\n    pauseTask.cancel();\r\n    playWindow = false;\r\n    pauseWindow = false;\r\n    stopPlayback();\r\n}\r\n\r\nfunction startPhrase(model, message) {\r\n    phraseGaps = generateGaps(model);\r\n    gapIndex = 0;\r\n    status(message);\r\n    playbackStep();\r\n}\r\n\r\nfunction playbackStep() {\r\n    if (!active() || currentMode === 1 || (currentMode === 2 && !playWindow)) return;\r\n    if (resting) {\r\n        resting = false;\r\n        playIfReady();\r\n        return;\r\n    }\r\n    if (phraseGaps === null) return;\r\n    const key = selectedKeys[keyIndex];\r\n    keyIndex = (keyIndex + 1) % selectedKeys.length;\r\n    outlet(0, key);\r\n    ui(\"key\", key);\r\n    if (gapIndex < phraseGaps.length) {\r\n        playbackTask.schedule(phraseGaps[gapIndex++]);\r\n    } else {\r\n        phraseGaps = null;\r\n        resting = true;\r\n        playbackTask.schedule(betweenPhrasesMs);\r\n    }\r\n}\r\n\r\nfunction stopPlayback() {\r\n    playbackTask.cancel();\r\n    phraseGaps = null;\r\n    resting = false;\r\n    outlet(0, \"stop\"); // Flush held notes through makenote before changing modes.\r\n}\r\n\r\nfunction clear() {\r\n    latest = null;\r\n    latestModel = makeModel();\r\n    session = makeModel();\r\n    keyIndex = 0;\r\n    resetPlaybackClock();\r\n    stopCapture();\r\n    ui(\"gap\", 0);\r\n    ui(\"key\", -1);\r\n    if (active()) {\r\n        beginCapture();\r\n        playIfReady();\r\n    } else {\r\n        status(\"Rhythm memory cleared.\");\r\n    }\r\n}\r\n\r\nfunction notifydeleted() {\r\n    captureTask.cancel();\r\n    playbackTask.cancel();\r\n    windowTask.cancel();\r\n    pauseTask.cancel();\r\n}\r\n",
 									"filename" : "none",
 									"fontface" : 0,
 									"fontname" : "<Monospaced>",
@@ -4407,13 +4406,13 @@
 , 			{
 				"box" : 				{
 					"id" : "obj-10",
-					"linecount" : 9,
+					"linecount" : 10,
 					"maxclass" : "message",
 					"numinlets" : 2,
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
-					"patching_rect" : [ 284.0, 638.0, 75.0, 129.0 ],
-					"text" : "/wek/inputs 0. 0. 0. 0.006024 0.267903 -0.416259 1.071 0. 1023. 57. 0.014938 0.008"
+					"patching_rect" : [ 284.0, 638.0, 75.0, 143.0 ],
+					"text" : "/wek/inputs -0.006 0.306 0. 0.006024 0.379253 -0.431489 1.062 0. 0. 57. 0.008381 0."
 				}
 
 			}
@@ -6095,7 +6094,7 @@
 											}
 , 											{
 												"box" : 												{
-													"buffername" : "memory_2",
+													"buffername" : "memory_4",
 													"id" : "wave",
 													"maxclass" : "waveform~",
 													"numinlets" : 5,
@@ -7342,7 +7341,7 @@
 										}
 ,
 										"classnamespace" : "box",
-										"rect" : [ 802.0, 284.0, 792.0, 582.0 ],
+										"rect" : [ -1244.0, 256.0, 792.0, 582.0 ],
 										"gridsize" : [ 15.0, 15.0 ],
 										"boxes" : [ 											{
 												"box" : 												{
@@ -7472,7 +7471,7 @@
 													"numinlets" : 1,
 													"numoutlets" : 3,
 													"outlettype" : [ "", "int", "int" ],
-													"patching_rect" : [ 120.0, 167.0, 48.0, 22.0 ],
+													"patching_rect" : [ 120.0, 167.0, 51.0, 35.0 ],
 													"text" : "change -1"
 												}
 
@@ -7496,8 +7495,8 @@
 													"numinlets" : 1,
 													"numoutlets" : 1,
 													"outlettype" : [ "" ],
-													"patching_rect" : [ 120.0, 129.0, 379.0, 22.0 ],
-													"text" : "expr ($f1 <= 340) * 2 + ($f1 > 340 && $f1 <= 682) * 1 + ($f1 > 682) * 0"
+													"patching_rect" : [ 120.0, 129.0, 171.0, 22.0 ],
+													"text" : "expr ($i1 > 300) + ($i1 >= 700)"
 												}
 
 											}
@@ -8665,6 +8664,232 @@
 									"numoutlets" : 0,
 									"patching_rect" : [ 30.0, 235.0, 391.0, 20.0 ],
 									"text" : "Resume / stop ML only. Modes come from the interface and Processing."
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"hint" : "Sends Current ML mode to Processing immediately and repeats it every half-second.",
+									"id" : "processing-mode-sender",
+									"maxclass" : "newobj",
+									"numinlets" : 2,
+									"numoutlets" : 0,
+									"patcher" : 									{
+										"fileversion" : 1,
+										"appversion" : 										{
+											"major" : 9,
+											"minor" : 0,
+											"revision" : 7,
+											"architecture" : "x64",
+											"modernui" : 1
+										}
+,
+										"classnamespace" : "box",
+										"rect" : [ 100.0, 100.0, 440.0, 330.0 ],
+										"gridsize" : [ 15.0, 15.0 ],
+										"boxes" : [ 											{
+												"box" : 												{
+													"comment" : "Current ML mode (1, 2 or 3)",
+													"id" : "mode",
+													"index" : 1,
+													"maxclass" : "inlet",
+													"numinlets" : 0,
+													"numoutlets" : 1,
+													"outlettype" : [ "" ],
+													"patching_rect" : [ 30.0, 25.0, 30.0, 30.0 ]
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"id" : "start",
+													"maxclass" : "newobj",
+													"numinlets" : 1,
+													"numoutlets" : 1,
+													"outlettype" : [ "" ],
+													"patching_rect" : [ 222.0, 32.0, 72.0, 22.0 ],
+													"text" : "loadmess 1"
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"id" : "repeat",
+													"maxclass" : "newobj",
+													"numinlets" : 2,
+													"numoutlets" : 1,
+													"outlettype" : [ "bang" ],
+													"patching_rect" : [ 222.0, 80.0, 83.0, 22.0 ],
+													"text" : "metro 500"
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"id" : "remember",
+													"maxclass" : "newobj",
+													"numinlets" : 2,
+													"numoutlets" : 1,
+													"outlettype" : [ "int" ],
+													"patching_rect" : [ 30.0, 118.0, 52.0, 22.0 ],
+													"text" : "int 0"
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"id" : "valid",
+													"maxclass" : "newobj",
+													"numinlets" : 3,
+													"numoutlets" : 2,
+													"outlettype" : [ "int", "int" ],
+													"patching_rect" : [ 30.0, 160.0, 73.0, 22.0 ],
+													"text" : "split 1 3"
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"id" : "address",
+													"maxclass" : "newobj",
+													"numinlets" : 1,
+													"numoutlets" : 1,
+													"outlettype" : [ "" ],
+													"patching_rect" : [ 30.0, 201.0, 141.0, 22.0 ],
+													"text" : "prepend /max/mode"
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"id" : "output",
+													"maxclass" : "newobj",
+													"numinlets" : 1,
+													"numoutlets" : 0,
+													"patching_rect" : [ 30.0, 245.0, 167.0, 22.0 ],
+													"text" : "udpsend 127.0.0.1 12000"
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"id" : "why-repeat",
+													"linecount" : 3,
+													"maxclass" : "comment",
+													"numinlets" : 1,
+													"numoutlets" : 0,
+													"patching_rect" : [ 222.0, 118.0, 198.0, 53.0 ],
+													"text" : "Repeat the last mode so Processing can catch up when its sketch starts or restarts."
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"comment" : "First controller source: enable reporting",
+													"id" : "source",
+													"index" : 2,
+													"maxclass" : "inlet",
+													"numinlets" : 0,
+													"numoutlets" : 1,
+													"outlettype" : [ "" ],
+													"patching_rect" : [ 127.0, 25.0, 30.0, 30.0 ]
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"id" : "enable",
+													"maxclass" : "newobj",
+													"numinlets" : 1,
+													"numoutlets" : 1,
+													"outlettype" : [ "int" ],
+													"patching_rect" : [ 127.0, 69.0, 36.0, 22.0 ],
+													"text" : "t 1"
+												}
+
+											}
+, 											{
+												"box" : 												{
+													"hint" : "Wait for a real controller selection before sending a mode.",
+													"id" : "selected",
+													"maxclass" : "newobj",
+													"numinlets" : 2,
+													"numoutlets" : 1,
+													"outlettype" : [ "" ],
+													"patching_rect" : [ 30.0, 91.0, 66.0, 22.0 ],
+													"text" : "gate 1 0"
+												}
+
+											}
+ ],
+										"lines" : [ 											{
+												"patchline" : 												{
+													"destination" : [ "output", 0 ],
+													"source" : [ "address", 0 ]
+												}
+
+											}
+, 											{
+												"patchline" : 												{
+													"destination" : [ "selected", 0 ],
+													"source" : [ "enable", 0 ]
+												}
+
+											}
+, 											{
+												"patchline" : 												{
+													"destination" : [ "selected", 1 ],
+													"source" : [ "mode", 0 ]
+												}
+
+											}
+, 											{
+												"patchline" : 												{
+													"destination" : [ "valid", 0 ],
+													"source" : [ "remember", 0 ]
+												}
+
+											}
+, 											{
+												"patchline" : 												{
+													"destination" : [ "remember", 0 ],
+													"source" : [ "repeat", 0 ]
+												}
+
+											}
+, 											{
+												"patchline" : 												{
+													"destination" : [ "remember", 0 ],
+													"source" : [ "selected", 0 ]
+												}
+
+											}
+, 											{
+												"patchline" : 												{
+													"destination" : [ "enable", 0 ],
+													"source" : [ "source", 0 ]
+												}
+
+											}
+, 											{
+												"patchline" : 												{
+													"destination" : [ "repeat", 0 ],
+													"source" : [ "start", 0 ]
+												}
+
+											}
+, 											{
+												"patchline" : 												{
+													"destination" : [ "address", 0 ],
+													"source" : [ "valid", 0 ]
+												}
+
+											}
+ ]
+									}
+,
+									"patching_rect" : [ 1160.0, 345.0, 218.0, 22.0 ],
+									"text" : "p mode_to_processing"
 								}
 
 							}
@@ -10860,7 +11085,24 @@
 							}
 , 							{
 								"patchline" : 								{
+									"destination" : [ "processing-mode-sender", 1 ],
+									"order" : 0,
+									"source" : [ "status-route", 4 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "processing-mode-sender", 0 ],
+									"order" : 0,
+									"source" : [ "status-route", 2 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
 									"destination" : [ "source-set", 0 ],
+									"order" : 1,
 									"source" : [ "status-route", 4 ]
 								}
 
@@ -10882,6 +11124,7 @@
 , 							{
 								"patchline" : 								{
 									"destination" : [ "status-2", 0 ],
+									"order" : 1,
 									"source" : [ "status-route", 2 ]
 								}
 
@@ -13287,6 +13530,7 @@
 						"classnamespace" : "box",
 						"rect" : [ -1468.0, 89.0, 1382.0, 853.0 ],
 						"gridsize" : [ 15.0, 15.0 ],
+						"visible" : 1,
 						"boxes" : [ 							{
 								"box" : 								{
 									"id" : "obj-route",

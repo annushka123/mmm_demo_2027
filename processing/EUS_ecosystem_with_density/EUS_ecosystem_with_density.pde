@@ -10,6 +10,10 @@ int performerSlider = 1;
 int autonomousSlider = 1;
 int finalSlider = 1;  // this is what you'll switch on in draw()
 
+int lastDisplayedMode = 0;
+int modeEnteredAt = 0;
+final int modeTwoPromptDuration = 6000;  // milliseconds
+
 
 int lastSentSlider = -1; // 🧠 tracks the last sent slider value
 
@@ -95,7 +99,7 @@ tint(red(currentTint), green(currentTint), blue(currentTint), finalAlpha);
 image(grass, 0, 0, width, height);
 noTint();
 
- performerSlider = (int)slider;
+  performerSlider = (int)slider;
  
 //if (useAutonomousSlider) {
 //  finalSlider = autonomousSlider;
@@ -140,8 +144,57 @@ adjustDetailLevel();
     text("Waiting for input...", width/2, height/2);
     break;
   }
-  
 
+  drawModeOverlay();
+}
+
+void drawModeOverlay() {
+  int now = millis();
+  if (finalSlider != lastDisplayedMode) {
+    lastDisplayedMode = finalSlider;
+    modeEnteredAt = now;
+  }
+  if (finalSlider < 1 || finalSlider > 3) return;
+
+  String label = "Mode " + finalSlider;
+  String prompt = "";
+  if (finalSlider == 1) {
+    prompt = "Try a hum or a short shh.";
+  } else if (finalSlider == 2 && now - modeEnteredAt < modeTwoPromptDuration) {
+    prompt = "Make a sound, then leave space for a reply.";
+  }
+
+  pushStyle();
+  float margin = max(24, height * 0.035f);
+  float padding = 12;
+  float labelSize = max(26, height * 0.028f);
+  float promptSize = max(18, height * 0.019f);
+  float labelHeight = labelSize * 1.25f;
+  boolean hasPrompt = !prompt.isEmpty();
+
+  textAlign(LEFT, TOP);
+  textSize(labelSize);
+  float panelWidth = textWidth(label);
+  float panelHeight = labelHeight;
+  if (hasPrompt) {
+    textSize(promptSize);
+    panelWidth = max(panelWidth, textWidth(prompt));
+    panelHeight += promptSize * 1.25f;
+  }
+
+  rectMode(CORNER);
+  noStroke();
+  fill(0, 182);
+  rect(margin, margin, panelWidth + 2 * padding, panelHeight + 2 * padding, 5);
+
+  fill(255);
+  textSize(labelSize);
+  text(label, margin + padding, margin + padding);
+  if (hasPrompt) {
+    textSize(promptSize);
+    text(prompt, margin + padding, margin + padding + labelHeight);
+  }
+  popStyle();
 }
 
 void adjustDetailLevel() {
