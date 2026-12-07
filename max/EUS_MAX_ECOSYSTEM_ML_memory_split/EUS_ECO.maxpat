@@ -10,9 +10,733 @@
 		}
 ,
 		"classnamespace" : "box",
-		"rect" : [ -1579.0, 169.0, 852.0, 679.0 ],
+		"rect" : [ -1579.0, 169.0, 1246.0, 679.0 ],
 		"gridsize" : [ 15.0, 15.0 ],
 		"boxes" : [ 			{
+				"box" : 				{
+					"id" : "obj-17",
+					"maxclass" : "newobj",
+					"numinlets" : 0,
+					"numoutlets" : 0,
+					"patcher" : 					{
+						"fileversion" : 1,
+						"appversion" : 						{
+							"major" : 9,
+							"minor" : 0,
+							"revision" : 7,
+							"architecture" : "x64",
+							"modernui" : 1
+						}
+,
+						"classnamespace" : "box",
+						"rect" : [ -1781.0, 228.0, 1000.0, 759.0 ],
+						"gridsize" : [ 15.0, 15.0 ],
+						"boxes" : [ 							{
+								"box" : 								{
+									"fontface" : 1,
+									"fontname" : "Arial",
+									"fontsize" : 30.0,
+									"id" : "title",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 19.0, 470.0, 40.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 27.0, 19.0, 450.0, 40.0 ],
+									"text" : "ML Percussion",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 15.0,
+									"id" : "subtitle",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 60.0, 695.0, 23.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 29.0, 60.0, 742.0, 23.0 ],
+									"text" : "Uses the existing Wekinator shh classifier and learns the time between hits.",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "requirements",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 86.0, 760.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 29.0, 86.0, 844.0, 21.0 ],
+									"text" : "Open beside EUS_ECO in the same Max app. Start the voice model in Wekinator and turn Max audio on.",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 1,
+									"fontname" : "Arial",
+									"fontsize" : 15.0,
+									"id" : "controls-title",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 122.0, 380.0, 23.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 120.0, 380.0, 23.0 ],
+									"text" : "Run and mode",
+									"textcolor" : [ 0.42, 0.87, 0.78, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "run-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 152.0, 44.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 150.0, 44.0, 21.0 ],
+									"text" : "Run",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"hint" : "Start or stop rhythm capture and playback. Stop keeps completed takes.",
+									"id" : "run",
+									"maxclass" : "toggle",
+									"numinlets" : 1,
+									"numoutlets" : 1,
+									"outlettype" : [ "int" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 78.0, 150.0, 24.0, 24.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 71.0, 147.0, 25.0, 25.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "follow-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 206.0, 152.0, 116.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 119.0, 150.0, 126.0, 21.0 ],
+									"text" : "Follow controller",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"hint" : "Use the physical slider. A manual menu choice turns Follow off.",
+									"id" : "follow",
+									"maxclass" : "toggle",
+									"numinlets" : 1,
+									"numoutlets" : 1,
+									"outlettype" : [ "int" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 329.0, 150.0, 24.0, 24.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 246.0, 147.0, 25.0, 25.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "mode-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 446.0, 152.0, 48.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 296.0, 150.0, 48.0, 21.0 ],
+									"text" : "Mode",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"hint" : "Choose a mode manually or use Follow controller.",
+									"id" : "mode",
+									"items" : [ "1 | Listen and learn", ",", "2 | Latest rhythm", ",", "3 | Session memory" ],
+									"maxclass" : "umenu",
+									"numinlets" : 1,
+									"numoutlets" : 3,
+									"outlettype" : [ "int", "", "" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 501.0, 149.0, 235.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 343.0, 147.0, 237.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "follow-hint",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 767.0, 150.0, 280.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 602.0, 150.0, 270.0, 21.0 ],
+									"text" : "A manual mode choice turns Follow off.",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 1,
+									"fontname" : "Arial",
+									"fontsize" : 15.0,
+									"id" : "input-title",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 250.0, 380.0, 23.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 202.0, 380.0, 23.0 ],
+									"text" : "1  Mic and shh detection",
+									"textcolor" : [ 0.42, 0.87, 0.78, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "threshold-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 386.0, 92.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 236.0, 96.0, 21.0 ],
+									"text" : "Mic threshold",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"format" : 6,
+									"hint" : "Increase this above the quiet-room peak. A shh must rise above it to start a gesture.",
+									"id" : "threshold",
+									"maxclass" : "flonum",
+									"maximum" : 1.0,
+									"minimum" : 0.001,
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 28.0, 410.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 260.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "rearm-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 185.0, 386.0, 135.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 133.0, 236.0, 135.0, 21.0 ],
+									"text" : "Quiet to re-arm (ms)",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"hint" : "Required quiet between gestures. Lower values allow closer hits.",
+									"id" : "rearm",
+									"maxclass" : "number",
+									"maximum" : 500,
+									"minimum" : 20,
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 185.0, 410.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 133.0, 260.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "level-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 313.0, 386.0, 90.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 275.0, 236.0, 90.0, 21.0 ],
+									"text" : "Mic peak",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"cantchange" : 1,
+									"format" : 6,
+									"hint" : "Peak mic level before the shh detector.",
+									"id" : "level",
+									"maxclass" : "flonum",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 313.0, 409.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 275.0, 259.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "class-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 428.0, 386.0, 120.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 378.0, 236.0, 120.0, 21.0 ],
+									"text" : "Wekinator class",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"cantchange" : 1,
+									"hint" : "0 = waiting, 1 = hum, 2 = shh.",
+									"id" : "class",
+									"maxclass" : "number",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 428.0, 409.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 378.0, 259.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "input-hint",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 638.0, 296.0, 423.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 29.0, 292.0, 740.0, 21.0 ],
+									"text" : "Class 2 is shh. The mic must go quiet before another gesture can count.",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 1,
+									"fontname" : "Arial",
+									"fontsize" : 15.0,
+									"id" : "memory-title",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 487.0, 380.0, 23.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 329.0, 380.0, 23.0 ],
+									"text" : "2  Capture and learn the gaps",
+									"textcolor" : [ 0.42, 0.87, 0.78, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "hits-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 742.0, 546.0, 125.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 362.0, 125.0, 21.0 ],
+									"text" : "Hits in this take",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"cantchange" : 1,
+									"hint" : "",
+									"id" : "hits",
+									"maxclass" : "number",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 742.0, 569.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 385.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "latest-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 878.0, 546.0, 125.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 168.0, 362.0, 125.0, 21.0 ],
+									"text" : "Hits in latest take",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"cantchange" : 1,
+									"hint" : "",
+									"id" : "latest",
+									"maxclass" : "number",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 878.0, 569.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 168.0, 385.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "phrases-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 742.0, 608.0, 125.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 311.0, 362.0, 125.0, 21.0 ],
+									"text" : "Session takes",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"cantchange" : 1,
+									"hint" : "",
+									"id" : "phrases",
+									"maxclass" : "number",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 742.0, 631.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 311.0, 385.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "gap-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 878.0, 608.0, 125.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 443.0, 362.0, 125.0, 21.0 ],
+									"text" : "Last gap (ms)",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"cantchange" : 1,
+									"hint" : "",
+									"id" : "gap",
+									"maxclass" : "number",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 878.0, 631.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 443.0, 385.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "memory-hint",
+									"linecount" : 3,
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 742.0, 745.0, 312.0, 50.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 420.0, 865.0, 21.0 ],
+									"text" : "12-second takes. The model learns rounded gaps. Mode 2 plays the newest take once. Mode 3 draws from the session.",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 1,
+									"fontname" : "Arial",
+									"fontsize" : 15.0,
+									"id" : "out-title",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 841.0, 380.0, 23.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 457.0, 380.0, 23.0 ],
+									"text" : "3  Choose samples and send MIDI",
+									"textcolor" : [ 0.42, 0.87, 0.78, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "keys-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 869.0, 120.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 491.0, 120.0, 21.0 ],
+									"text" : "Sampler MIDI keys",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"hint" : "Enter the MIDI numbers already mapped in your Logic percussion rack, separated by spaces.",
+									"id" : "keys",
+									"maxclass" : "textedit",
+									"numinlets" : 1,
+									"numoutlets" : 4,
+									"outlettype" : [ "", "int", "", "" ],
+									"outputmode" : 1,
+									"parameter_enable" : 0,
+									"patching_rect" : [ 151.0, 866.0, 211.0, 25.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 151.0, 487.0, 211.0, 27.0 ],
+									"text" : "\"24 25 26\""
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"bgcolor" : [ 0.21, 0.29, 0.34, 1.0 ],
+									"hint" : "Use the keys in this field for round-robin playback.",
+									"id" : "apply-keys",
+									"maxclass" : "textbutton",
+									"numinlets" : 1,
+									"numoutlets" : 3,
+									"outlettype" : [ "", "", "int" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 377.0, 866.0, 98.0, 25.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 373.0, 487.0, 98.0, 27.0 ],
+									"rounded" : 6.0,
+									"text" : "Apply keys",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "key-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 742.0, 670.0, 125.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 508.0, 486.0, 125.0, 21.0 ],
+									"text" : "Last MIDI key",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"cantchange" : 1,
+									"hint" : "",
+									"id" : "key",
+									"maxclass" : "number",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 742.0, 693.0, 82.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 508.0, 509.0, 82.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 0,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "port-hint",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 322.0, 961.0, 511.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 547.0, 805.0, 21.0 ],
+									"text" : "Logic percussion track  ·  from Max 2  ·  channel 10  ·  red R enabled",
+									"textcolor" : [ 0.7, 0.76, 0.82, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"bgcolor" : [ 0.21, 0.29, 0.34, 1.0 ],
+									"hint" : "Erase this patch’s captured percussion takes for a fresh session.",
+									"id" : "clear-button",
+									"maxclass" : "textbutton",
+									"numinlets" : 1,
+									"numoutlets" : 3,
+									"outlettype" : [ "", "", "int" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 765.0, 869.0, 111.0, 25.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 755.0, 487.0, 114.0, 27.0 ],
+									"rounded" : 6.0,
+									"text" : "Clear memory",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"fontface" : 1,
+									"fontname" : "Arial",
+									"fontsize" : 13.0,
+									"id" : "status-label",
+									"maxclass" : "comment",
+									"numinlets" : 1,
+									"numoutlets" : 0,
+									"patching_rect" : [ 28.0, 1150.0, 57.0, 21.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 28.0, 591.0, 61.0, 21.0 ],
+									"text" : "Status",
+									"textcolor" : [ 0.91, 0.94, 0.97, 1.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "status",
+									"maxclass" : "message",
+									"numinlets" : 2,
+									"numoutlets" : 1,
+									"outlettype" : [ "" ],
+									"patching_rect" : [ 94.0, 1150.0, 650.0, 22.0 ],
+									"presentation" : 1,
+									"presentation_rect" : [ 94.0, 587.0, 777.0, 22.0 ],
+									"text" : "\"Turn Run on when Max audio and the voice model are running.\""
+								}
+
+							}
+ ],
+						"lines" : [ 							{
+								"patchline" : 								{
+									"destination" : [ "keys", 0 ],
+									"source" : [ "apply-keys", 0 ]
+								}
+
+							}
+ ]
+					}
+,
+					"patching_rect" : [ 734.0, 453.0, 96.0, 22.0 ],
+					"text" : "p ml_percussion"
+				}
+
+			}
+, 			{
 				"box" : 				{
 					"id" : "obj-18",
 					"maxclass" : "number",
@@ -2781,8 +3505,8 @@
 					"numinlets" : 2,
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
-					"patching_rect" : [ 284.0, 638.0, 71.0, 129.0 ],
-					"text" : "/wek/inputs 0. 1. 0. 0.006024 0.9225 0.53881 1.006 0. 1023. 57. 0.000917 0."
+					"patching_rect" : [ 284.0, 638.0, 72.0, 129.0 ],
+					"text" : "/wek/inputs 0. 0. 0. 0.006024 0.343286 -0.417584 1.038 0. 588. 57. 0.004869 0.005"
 				}
 
 			}
@@ -4091,9 +4815,129 @@
 						}
 ,
 						"classnamespace" : "box",
-						"rect" : [ -1787.0, 73.0, 1444.0, 853.0 ],
+						"rect" : [ -1648.0, 93.0, 1444.0, 853.0 ],
 						"gridsize" : [ 15.0, 15.0 ],
+						"visible" : 1,
 						"boxes" : [ 							{
+								"box" : 								{
+									"id" : "obj-20",
+									"maxclass" : "number",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "", "bang" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 779.0, 858.0, 50.0, 22.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-10",
+									"maxclass" : "toggle",
+									"numinlets" : 1,
+									"numoutlets" : 1,
+									"outlettype" : [ "int" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 714.0, 948.0, 24.0, 24.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-12",
+									"maxclass" : "message",
+									"numinlets" : 2,
+									"numoutlets" : 1,
+									"outlettype" : [ "" ],
+									"patching_rect" : [ 724.0, 835.0, 29.5, 22.0 ],
+									"text" : "48"
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-14",
+									"maxclass" : "newobj",
+									"numinlets" : 2,
+									"numoutlets" : 1,
+									"outlettype" : [ "" ],
+									"patching_rect" : [ 754.0, 985.0, 52.0, 22.0 ],
+									"text" : "gate 1 0"
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-15",
+									"maxclass" : "newobj",
+									"numinlets" : 1,
+									"numoutlets" : 2,
+									"outlettype" : [ "int", "int" ],
+									"patching_rect" : [ 754.0, 1025.0, 67.0, 22.0 ],
+									"text" : "unpack 0 0"
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-16",
+									"maxclass" : "newobj",
+									"numinlets" : 3,
+									"numoutlets" : 0,
+									"patching_rect" : [ 754.0, 1080.0, 59.0, 22.0 ],
+									"text" : "noteout 1"
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-17",
+									"maxclass" : "newobj",
+									"numinlets" : 2,
+									"numoutlets" : 1,
+									"outlettype" : [ "" ],
+									"patching_rect" : [ 754.0, 945.0, 54.0, 22.0 ],
+									"text" : "pack 0 0"
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-18",
+									"maxclass" : "newobj",
+									"numinlets" : 3,
+									"numoutlets" : 2,
+									"outlettype" : [ "float", "float" ],
+									"patching_rect" : [ 754.0, 905.0, 101.0, 22.0 ],
+									"text" : "makenote 60 100"
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-8",
+									"maxclass" : "toggle",
+									"numinlets" : 1,
+									"numoutlets" : 1,
+									"outlettype" : [ "int" ],
+									"parameter_enable" : 0,
+									"patching_rect" : [ 290.0, 978.0, 24.0, 24.0 ]
+								}
+
+							}
+, 							{
+								"box" : 								{
+									"id" : "obj-2",
+									"maxclass" : "message",
+									"numinlets" : 2,
+									"numoutlets" : 1,
+									"outlettype" : [ "" ],
+									"patching_rect" : [ 300.25, 865.0, 29.5, 22.0 ],
+									"text" : "60"
+								}
+
+							}
+, 							{
 								"box" : 								{
 									"id" : "obj-161",
 									"maxclass" : "newobj",
@@ -4344,7 +5188,7 @@
 											}
 , 											{
 												"box" : 												{
-													"buffername" : "memory_4",
+													"buffername" : "memory_3",
 													"id" : "wave",
 													"maxclass" : "waveform~",
 													"numinlets" : 5,
@@ -4638,6 +5482,7 @@
 										"classnamespace" : "box",
 										"rect" : [ -1433.0, 177.0, 1271.0, 779.0 ],
 										"gridsize" : [ 15.0, 15.0 ],
+										"visible" : 1,
 										"boxes" : [ 											{
 												"box" : 												{
 													"comment" : "",
@@ -5061,8 +5906,8 @@
 													"numinlets" : 1,
 													"numoutlets" : 3,
 													"outlettype" : [ "float", "float", "" ],
-													"patching_rect" : [ 486.0, 433.0, 480.0, 23.0 ],
-													"text" : "fzero~ @freqmin 196 @freqmax 3000 @threshold 0.005 @onsetperiod 4096"
+													"patching_rect" : [ 486.0, 433.0, 450.0, 23.0 ],
+													"text" : "fzero~ @freqmin 100 @freqmax 3000 @threshold 0.005 @onsetperiod 4096"
 												}
 
 											}
@@ -5555,7 +6400,7 @@
  ]
 									}
 ,
-									"patching_rect" : [ 410.714281797409058, 190.0, 147.0, 22.0 ],
+									"patching_rect" : [ 406.5, 163.0, 147.0, 22.0 ],
 									"text" : "p pitch_tracker_ML_mode"
 								}
 
@@ -5567,7 +6412,7 @@
 									"numinlets" : 1,
 									"numoutlets" : 1,
 									"outlettype" : [ "" ],
-									"patching_rect" : [ 330.0, 1150.0, 156.0, 22.0 ],
+									"patching_rect" : [ 127.0, 1011.0, 156.0, 22.0 ],
 									"text" : "loadmess port \"from Max 1\""
 								}
 
@@ -5590,7 +6435,7 @@
 										}
 ,
 										"classnamespace" : "box",
-										"rect" : [ 802.0, 284.0, 792.0, 582.0 ],
+										"rect" : [ 686.0, 284.0, 792.0, 582.0 ],
 										"gridsize" : [ 15.0, 15.0 ],
 										"boxes" : [ 											{
 												"box" : 												{
@@ -5720,7 +6565,7 @@
 													"numinlets" : 1,
 													"numoutlets" : 3,
 													"outlettype" : [ "", "int", "int" ],
-													"patching_rect" : [ 120.0, 167.0, 48.0, 22.0 ],
+													"patching_rect" : [ 120.0, 167.0, 51.0, 35.0 ],
 													"text" : "change -1"
 												}
 
@@ -6680,7 +7525,7 @@
 									"maxclass" : "comment",
 									"numinlets" : 1,
 									"numoutlets" : 0,
-									"patching_rect" : [ 620.0, 120.0, 485.0, 33.0 ],
+									"patching_rect" : [ 913.0, 139.5, 485.0, 33.0 ],
 									"text" : "Mode 2: latest-buffer model, 10-20 s output / 10-20 s pause, channel 1. Mode 3: accumulated memory, channel 3. Mode 1: ML output muted."
 								}
 
@@ -6702,7 +7547,7 @@
 									"maxclass" : "comment",
 									"numinlets" : 1,
 									"numoutlets" : 0,
-									"patching_rect" : [ 640.0, 350.0, 548.0, 20.0 ],
+									"patching_rect" : [ 620.0, 304.0, 548.0, 20.0 ],
 									"text" : "Live MIDI inlet retained for patch compatibility. Only completed memory playback trains these models."
 								}
 
@@ -7016,8 +7861,8 @@
 									"numinlets" : 2,
 									"numoutlets" : 1,
 									"outlettype" : [ "" ],
-									"patching_rect" : [ 805.0, 525.0, 349.0, 22.0 ],
-									"text" : "\"Session-memory model built\""
+									"patching_rect" : [ 801.0, 510.0, 349.0, 22.0 ],
+									"text" : "\"Latest buffer has fewer than 4 notes; waiting for the next buffer\""
 								}
 
 							}
@@ -7404,6 +8249,13 @@
 							}
 , 							{
 								"patchline" : 								{
+									"destination" : [ "obj-14", 0 ],
+									"source" : [ "obj-10", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
 									"destination" : [ "obj-105", 0 ],
 									"source" : [ "obj-103", 0 ]
 								}
@@ -7450,6 +8302,13 @@
 							}
 , 							{
 								"patchline" : 								{
+									"destination" : [ "obj-18", 0 ],
+									"source" : [ "obj-12", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
 									"destination" : [ "obj-122", 1 ],
 									"source" : [ "obj-125", 1 ]
 								}
@@ -7478,8 +8337,29 @@
 							}
 , 							{
 								"patchline" : 								{
+									"destination" : [ "obj-15", 0 ],
+									"source" : [ "obj-14", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
 									"destination" : [ "obj-38", 0 ],
 									"source" : [ "obj-148", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "obj-16", 1 ],
+									"source" : [ "obj-15", 1 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "obj-16", 0 ],
+									"source" : [ "obj-15", 0 ]
 								}
 
 							}
@@ -7567,8 +8447,29 @@
 							}
 , 							{
 								"patchline" : 								{
+									"destination" : [ "obj-14", 1 ],
+									"source" : [ "obj-17", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
 									"destination" : [ "obj-182", 0 ],
 									"source" : [ "obj-170", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "obj-17", 1 ],
+									"source" : [ "obj-18", 1 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "obj-17", 0 ],
+									"source" : [ "obj-18", 0 ]
 								}
 
 							}
@@ -7582,7 +8483,30 @@
 , 							{
 								"patchline" : 								{
 									"destination" : [ "obj-122", 0 ],
+									"order" : 1,
 									"source" : [ "obj-186", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "obj-16", 0 ],
+									"order" : 0,
+									"source" : [ "obj-186", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "obj-35", 0 ],
+									"source" : [ "obj-2", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "obj-18", 0 ],
+									"source" : [ "obj-20", 0 ]
 								}
 
 							}
@@ -7748,6 +8672,13 @@
 									"destination" : [ "obj-88", 0 ],
 									"midpoints" : [ 884.5, 1112.0, 382.0, 1112.0, 382.0, 539.0, 884.5, 539.0 ],
 									"source" : [ "obj-78", 0 ]
+								}
+
+							}
+, 							{
+								"patchline" : 								{
+									"destination" : [ "obj-11", 0 ],
+									"source" : [ "obj-8", 0 ]
 								}
 
 							}
@@ -8158,7 +9089,7 @@
 									"numoutlets" : 1,
 									"outlettype" : [ "signal" ],
 									"patching_rect" : [ 828.0, 118.0, 109.0, 22.0 ],
-									"text" : "thresh~ 0.005 0.01"
+									"text" : "thresh~ 0.009 0.01"
 								}
 
 							}
@@ -8231,7 +9162,7 @@
 									"numinlets" : 2,
 									"numoutlets" : 1,
 									"outlettype" : [ "" ],
-									"patching_rect" : [ 733.0, 391.0, 50.0, 49.0 ],
+									"patching_rect" : [ 733.0, 391.0, 52.0, 49.0 ],
 									"text" : "/voice/features 0."
 								}
 
@@ -9733,8 +10664,8 @@
 									"numinlets" : 1,
 									"numoutlets" : 3,
 									"outlettype" : [ "float", "float", "" ],
-									"patching_rect" : [ 398.0, 195.0, 130.0, 23.0 ],
-									"text" : "fzero~ @freqmin 196"
+									"patching_rect" : [ 398.0, 195.0, 123.0, 23.0 ],
+									"text" : "fzero~ @freqmin 90"
 								}
 
 							}
@@ -10315,7 +11246,6 @@
 						"classnamespace" : "box",
 						"rect" : [ -1468.0, 89.0, 1382.0, 853.0 ],
 						"gridsize" : [ 15.0, 15.0 ],
-						"visible" : 1,
 						"boxes" : [ 							{
 								"box" : 								{
 									"id" : "obj-route",
