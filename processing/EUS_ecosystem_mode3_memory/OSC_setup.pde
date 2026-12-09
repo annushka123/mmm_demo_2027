@@ -4,7 +4,7 @@ volatile int modeFromMax = 0;
 int targetBees = 25;  // default
 
 // Clear names for the newly trained audience controls.
-int audienceSpeedClass = 1;       // 1 still, 2 moderate, 3 energetic
+volatile int audienceSpeedClass = 2;  // 1 fast/windy, 2 neutral, 3 slow/sunny
 int audienceWeatherClass = 2;     // 2 neutral, 1 hot, 3 storm
 int audienceHorizontalClass = 2;  // 1 left, 2 centre, 3 right
 // The controller currently permitted to affect the visuals.
@@ -53,8 +53,8 @@ void oscEvent(OscMessage theOscMessage) {
       spare = theOscMessage.get(8).floatValue();
 
       // Convert Wekinator's float outputs into safe class numbers.
-audienceSpeedClass =
-  constrain(round(bSpeed), 1, 3);
+int speedClass = round(bSpeed);
+audienceSpeedClass = speedClass >= 1 && speedClass <= 3 ? speedClass : 2;
 
 audienceWeatherClass =
   constrain(round(gestures), 1, 3);

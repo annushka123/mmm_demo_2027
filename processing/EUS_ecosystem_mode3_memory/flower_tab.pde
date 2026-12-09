@@ -59,7 +59,7 @@ void display() {
 
   if (finalSlider == 1) {
     activeHeat = heatStrength;
-    activeStorm = stormStrength;
+    activeStorm = max(stormStrength, windStrength);
   }
 
   if (finalSlider == 3) {

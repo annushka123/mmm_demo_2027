@@ -2,6 +2,7 @@
 float sep, coh;
 float heatStrength = 0;
 float stormStrength = 0;
+float windStrength = 0;
 float audienceHorizontalInfluence = 1.0f;
 
 // Mode 3 is driven by a slowly changing interpretation of recent behaviour.
@@ -18,27 +19,24 @@ int lastMode3ReportTime = -10000;
 
 
 
-void drawMode1() {
-  // Smoothly approach the selected weather.
-  //float targetHeat =
-  //  audienceWeatherClass == 1 ? 1.0 : 0.0;
+float beeSpeedForClass(int speedClass) {
+  // Swarm scales these by 2.2. Keep all three speeds below its ceiling of 6.
+  switch (speedClass) {
+    case 1: return 2.6f;   // Fast
+    case 3: return 0.65f;  // Slow
+    default: return 1.6f;  // Neutral
+  }
+}
 
-  //float targetStorm =
-  //  audienceWeatherClass == 3 ? 1.0 : 0.0;
-  
+void drawMode1() {
+  int speedClass = audienceSpeedClass;
   activeHorizontalClass = audienceHorizontalClass;
   audienceHorizontalInfluence = 1.0f;
-  
-  float targetHeat = 0.0f;
-float targetStorm = 0.0f;
 
-if (audienceWeatherClass == 1) {
-  targetHeat = 1.0f;
-}
-
-if (audienceWeatherClass == 3) {
-  targetStorm = 1.0f;
-}
+  // The speed class adds wind. The weather gesture still supplies heat and storms.
+  windStrength = lerp(windStrength, speedClass == 1 ? 1.0f : 0.0f, 0.08f);
+  float targetHeat = audienceWeatherClass == 1 ? 1.0f : 0.0f;
+  float targetStorm = audienceWeatherClass == 3 ? 1.0f : 0.0f;
 
   heatStrength =
     lerp(heatStrength, targetHeat, 0.04);
@@ -46,24 +44,24 @@ if (audienceWeatherClass == 3) {
   stormStrength =
     lerp(stormStrength, targetStorm, 0.04);
 
-  // Weather colour palette.
-  color sunnyBG = color(75, 105, 145);
+  // Choose the daylight for the speed class, then apply the weather gesture.
+  boolean sunny = speedClass == 3;
+  color skyBG = sunny ? color(125, 164, 194) : color(75, 105, 145);
   color hotBG = color(170, 40, 5);
   color stormBG = color(4, 8, 28);
 
-  color sunnyTint = color(255, 235, 175);
+  color skyTint = sunny ? color(255, 235, 175) : color(220, 231, 237);
   color hotTint = color(255, 90, 20);
   color stormTint = color(65, 85, 155);
 
-  // Blend between the three weather states.
   targetBG =
-    lerpColor(sunnyBG, hotBG, heatStrength);
+    lerpColor(skyBG, hotBG, heatStrength);
 
   targetBG =
     lerpColor(targetBG, stormBG, stormStrength);
 
   targetTint =
-    lerpColor(sunnyTint, hotTint, heatStrength);
+    lerpColor(skyTint, hotTint, heatStrength);
 
   targetTint =
     lerpColor(targetTint, stormTint, stormStrength);
@@ -73,26 +71,28 @@ if (audienceWeatherClass == 3) {
     heatStrength * 35 -
     stormStrength * 85;
 
+  float windOrStorm = max(windStrength, stormStrength);
+
   float weatherPulseAmount =
     8 +
     heatStrength * 27 +
-    stormStrength * 57;
+    windOrStorm * 57;
 
   float weatherPulseSpeed =
     0.02 +
     heatStrength * 0.03 +
-    stormStrength * 0.09;
+    windOrStorm * 0.09;
 
   alphaPulse =
     sin(frameCount * weatherPulseSpeed) *
     weatherPulseAmount;
 
-  // Flower movement builds as the storm develops.
+  // Flower movement builds as wind or storm develops.
   for (int i = 0; i < flower.length; i++) {
-    flower[i].updateDrift(stormStrength > 0.15);
+    flower[i].updateDrift(windOrStorm > 0.15f);
   }
 
-  swarm.setErratic(stormStrength > 0.65);
+  swarm.setErratic(speedClass == 1 || stormStrength > 0.65f);
 
   flowerSparkle =
     heatStrength > 0.35 ||
@@ -115,30 +115,14 @@ if (audienceWeatherClass == 3) {
   swarm.updateSwarmSize(targetBees);
   swarm.updateHeights(violinPitchClass, flower);
 
-  float audienceBeeSpeed;
-
-  switch (audienceSpeedClass) {
-    case 3:
-      audienceBeeSpeed = 5.5;
-      break;
-
-    case 2:
-      audienceBeeSpeed = 2.8;
-      break;
-
-    case 1:
-    default:
-      audienceBeeSpeed = 0.8;
-      break;
-  }
-
-  swarm.updateSpeed(audienceBeeSpeed);
+  swarm.updateSpeed(beeSpeedForClass(speedClass));
   swarm.applyBehaviors();
   swarm.display();
   
 }
 
 void drawMode2() {
+  int speedClass = audienceSpeedClass;
 
   activeHorizontalClass = audienceHorizontalClass;
   audienceHorizontalInfluence = 0.55f;
@@ -161,7 +145,7 @@ void drawMode2() {
   flowerSparkle = true;
 
   //image(grass, 0, 0, width, height);
-  swarm.setErratic(true);  // activate erratic mode
+  swarm.setErratic(speedClass == 1);
   float mappedPressure = map(pressure, 1, 3, 0, 1);
   int targetFlowers = int(pow(mappedPressure, 2) * 200);
   flowers.updateFlowerCount(targetFlowers);
@@ -172,7 +156,7 @@ void drawMode2() {
   }
   swarm.updateSwarmSize(targetBees);
   swarm.updateHeights(pitch, flower);
-  swarm.updateSpeed(bSpeed);
+  swarm.updateSpeed(beeSpeedForClass(speedClass));
   swarm.applyBehaviors();
   swarm.display();
 }
@@ -234,8 +218,9 @@ void drawMode3() {
   float densityLevel =
     normalisedAverage(densityMemory, 1.0f, 3.0f, 0.35f);
 
+  // Class 1 contributes the most energy, while class 3 contributes the least.
   float audienceMovementLevel =
-    normalisedAverage(audienceSpeedMemory, 1.0f, 3.0f, 0.25f);
+    (3.0f - average(audienceSpeedMemory, 2.5f)) / 2.0f;
 
   float targetEnergy =
     volumeLevel * 0.45f +
